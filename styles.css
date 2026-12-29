@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 main{padding:24px 0 48px}
 .pane{display:none}.pane.on{display:block}
-.intro{max-width:760px;margin:0 0 16px}
+.intro{max-width:760px;margin:22px 0 16px}
 .intro h1{font-size:22px;line-height:1.35;margin:0 0 2px}
 .intro p{color:var(--muted);margin:0;font-size:14px}
 
