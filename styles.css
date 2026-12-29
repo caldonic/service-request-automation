@@ -10,8 +10,6 @@ body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",syst
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.demo-bar{background:#17202b;color:#e9edf2;font-size:13px;padding:7px 16px;text-align:center}
-.demo-bar a{color:#f4b393;margin-left:10px;text-decoration:none}
 
 .top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .top-in{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
@@ -27,9 +25,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 main{padding:24px 0 48px}
 .pane{display:none}.pane.on{display:block}
-.intro{max-width:760px;margin:4px 0 22px}
-.intro h1{font-size:clamp(22px,3vw,30px);line-height:1.35;margin:0 0 8px}
-.intro p{color:var(--muted);margin:0}
+.intro{max-width:760px;margin:0 0 16px}
+.intro h1{font-size:22px;line-height:1.35;margin:0 0 2px}
+.intro p{color:var(--muted);margin:0;font-size:14px}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .card h2{font-size:18px;margin:0}
@@ -139,16 +137,11 @@ main{padding:24px 0 48px}
 .plain li{margin:4px 0}
 code{background:#eef1ef;border-radius:6px;padding:1px 6px;font-size:13px}
 
-/* how */
-.flow{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:f}
-.flow li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
-.flow li:before{counter-increment:f;content:counter(f);display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;align-items:center;justify-content:center;margin-bottom:8px}
-.flow b{display:block;margin-bottom:4px}
-.flow span{color:var(--muted);font-size:14px}
-.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.how-grid h2{margin-bottom:10px}
 
-.foot{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 32px}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:24px 0 32px}
+.foot-reset{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;margin-left:14px;padding:4px}
+.foot-reset.warn{color:var(--warn)}
+.kc-p{margin:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50;max-width:calc(100vw - 40px)}
 .toast.show{opacity:1;transform:none}
 
@@ -156,10 +149,9 @@ code{background:#eef1ef;border-radius:6px;padding:1px 6px;font-size:13px}
   .board{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:900px){
-  .grid,.line-grid,.how-grid{grid-template-columns:1fr}
+  .grid,.line-grid{grid-template-columns:1fr}
   .est{position:static;scroll-margin-top:124px;max-height:none;overflow:visible}
   .grid{display:flex;flex-direction:column}
-  .flow{grid-template-columns:1fr 1fr}
   .board{grid-template-columns:1fr 1fr}
   .phone{margin:0 auto;width:100%}
 }
@@ -172,7 +164,6 @@ code{background:#eef1ef;border-radius:6px;padding:1px 6px;font-size:13px}
   .checks,.row2{grid-template-columns:1fr}
   .row3{grid-template-columns:1fr 1fr}
   .row3 .fld:last-child{grid-column:1/-1}
-  .flow{grid-template-columns:1fr}
   .board{grid-template-columns:1fr}
   .col-jump{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
   .col-jump a{flex-shrink:0;font-size:13px;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink)}
@@ -190,6 +181,6 @@ code{background:#eef1ef;border-radius:6px;padding:1px 6px;font-size:13px}
   #tab-form{padding-bottom:64px}
   #sent{scroll-margin-bottom:80px}
 }
-@media print{.demo-bar,.top,.toast,.est-mini{display:none}}
+@media print{.top,.toast,.est-mini{display:none}}
 
 @media (max-width:560px){.tabs{flex-wrap:wrap;gap:0}.tab{padding:9px 9px 8px;font-size:14px}}

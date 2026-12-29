@@ -1,7 +1,7 @@
-/* 修繕需求自動化示範：需求單、派工看板、每日總結。不彈出視窗、不送出任何資料。 */
+/* 日禾修繕：線上估價、派工看板、每日總結。資料存在瀏覽器 localStorage。 */
 (function () {
   "use strict";
-  var C = window.Calc, D = window.DemoData;
+  var C = window.Calc, D = window.SeedData;
   var KEY = "rihe-requests-v1";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -13,7 +13,7 @@
   // ---------- 資料 ----------
   var requests;
   function load() {
-    // 只沿用今天存的資料；隔天再來就重新產生，示範的日期永遠是新的
+    // 只沿用今天存的資料；隔天重新產生
     try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.day === C.ymd(new Date()) && Array.isArray(s.list) && s.list.length) return s.list; } catch (e) {}
     return D.build(new Date());
   }
@@ -24,6 +24,7 @@
   function showTab(name) {
     $$(".tab").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     $$(".pane").forEach(function (p) { p.classList.toggle("on", p.id === "tab-" + name); });
+    var tb = $("#t-" + name); if (tb) document.title = tb.textContent + "｜日禾修繕";
     miniOn = name === "form"; syncMini();
     if (name === "board") renderBoard();
     if (name === "line") renderLine();
@@ -116,6 +117,7 @@
   $("#urg").addEventListener("change", function (e) { if (e.target.name === "urg") { form.urgency = e.target.value; renderEstimate(); } });
   ["#qty", "#age", "#floor", "#elev"].forEach(function (s) { $(s).addEventListener("input", function () { $("#qty-err").textContent = ""; renderEstimate(); }); });
   $("#cname").addEventListener("input", function () { $("#cname-err").textContent = ""; this.removeAttribute("aria-invalid"); });
+  $("#cphone").addEventListener("input", function () { $("#cphone-err").textContent = ""; this.removeAttribute("aria-invalid"); });
 
   $("#carea").innerHTML = D.AREAS.map(function (a) { return "<option>" + esc(a) + "</option>"; }).join("");
 
@@ -123,22 +125,23 @@
     e.preventDefault();
     var est = renderEstimate();
     var name = $("#cname").value.trim();
+    var phone = $("#cphone").value.trim();
     var bad = null;
     if (est.error) { if (!C.SERVICES[form.service].items) { $("#qty-err").textContent = est.error; bad = bad || $("#qty"); } else { toast(est.error); bad = bad || $("#items input"); } }
-    if (!name) { $("#cname-err").textContent = "請填稱呼，師傅才知道怎麼稱呼您"; $("#cname").setAttribute("aria-invalid", "true"); bad = bad || $("#cname"); }
+    if (!name) { $("#cname-err").textContent = "請填寫稱呼"; $("#cname").setAttribute("aria-invalid", "true"); bad = bad || $("#cname"); }
+    if (phone.replace(/\D/g, "").length < 8) { $("#cphone-err").textContent = "請填寫聯絡電話"; $("#cphone").setAttribute("aria-invalid", "true"); bad = bad || $("#cphone"); }
     if (bad) { bad.focus(); return; }
     var now = new Date();
     var r = {
-      id: "R" + (requests.reduce(function (m, x) { var n = +String(x.id).slice(1) || 0; return n > m ? n : m; }, 1000) + 1), name: name, area: $("#carea").value, service: form.service, req: currentReq(),
+      id: "R" + (requests.reduce(function (m, x) { var n = +String(x.id).slice(1) || 0; return n > m ? n : m; }, 1000) + 1), name: name, phone: phone, area: $("#carea").value, service: form.service, req: currentReq(),
       status: "new", createdAt: now.toISOString(), contactedAt: null, date: null, worker: null,
       note: $("#cnote").value.trim(), est: { low: est.low, high: est.high }, site: !!est.site, fresh: true
     };
     requests.unshift(r); save(); updatePill();
-    $("#sent-text").textContent = name + "（" + r.area + "）的「" + C.SERVICES[r.service].name + "」已經出現在派工看板的「新需求」，估價 " + C.money(est.low) + "–" + C.money(est.high) + "。正式版這時也會傳一則 LINE 給老闆。";
+    $("#sent-text").textContent = "案件編號 " + r.id + "，" + C.SERVICES[r.service].name + "，估價 " + C.money(est.low) + "–" + C.money(est.high) + "。我們會在一個工作天內與您聯絡，實際報價以師傅到場確認為準。";
     $("#sent").hidden = false; $("#sent").focus();
   });
-  $("#goboard").addEventListener("click", function () { showTab("board"); var t = $("#t-board"); if (t) t.focus(); });
-  $("#newreq").addEventListener("click", function () { $("#cname").value = ""; $("#cnote").value = ""; $("#sent").hidden = true; $("#cname").focus(); });
+  $("#newreq").addEventListener("click", function () { $("#cname").value = ""; $("#cphone").value = ""; $("#cnote").value = ""; $("#sent").hidden = true; $("#cname").focus(); });
 
   // ---------- 看板 ----------
   var fWorker = "", fQ = "";
@@ -175,6 +178,7 @@
     }
     return '<article class="kcard' + (stale ? " stale" : "") + '" data-id="' + r.id + '">' +
       '<div class="kc-h"><b>' + esc(r.name) + "</b><span>" + esc(r.area) + "</span></div>" +
+      (r.phone ? '<p class="kc-p">' + esc(r.phone) + "</p>" : "") +
       '<p class="kc-s">' + esc(C.SERVICES[r.service].name) + (r.est ? "・" + C.money(r.est.low) + "–" + C.money(r.est.high) : "") + "</p>" +
       (r.note ? '<p class="kc-n">' + esc(r.note) + "</p>" : "") +
       (tags.length ? '<div class="tags">' + tags.join("") + "</div>" : "") +
@@ -189,7 +193,7 @@
 
   function visible(r) {
     if (fWorker && r.worker !== fWorker) return false;
-    if (fQ) { var hay = r.name + r.area + C.SERVICES[r.service].name + (r.note || ""); if (hay.indexOf(fQ) < 0) return false; }
+    if (fQ) { var hay = r.name + (r.phone || "") + r.area + C.SERVICES[r.service].name + (r.note || ""); if (hay.indexOf(fQ) < 0) return false; }
     return true;
   }
 
@@ -252,10 +256,10 @@
   var armed = false, armTimer;
   $("#reset").addEventListener("click", function () {
     var b = this;
-    if (!armed) { armed = true; b.textContent = "再按一次確認重設"; b.classList.add("warn"); armTimer = setTimeout(function () { armed = false; b.textContent = "重設示範資料"; b.classList.remove("warn"); }, 4000); return; }
-    clearTimeout(armTimer); armed = false; b.textContent = "重設示範資料"; b.classList.remove("warn");
+    if (!armed) { armed = true; b.textContent = "再按一次確認重設"; b.classList.add("warn"); armTimer = setTimeout(function () { armed = false; b.textContent = "重設資料"; b.classList.remove("warn"); }, 4000); return; }
+    clearTimeout(armTimer); armed = false; b.textContent = "重設資料"; b.classList.remove("warn");
     try { localStorage.removeItem(KEY); } catch (e) {}
-    requests = D.build(new Date()); renderBoard(); updatePill(); toast("已重設成示範資料");
+    requests = D.build(new Date()); renderBoard(); renderLine(); updatePill(); toast("資料已重設");
   });
 
   // ---------- LINE 總結 ----------
@@ -264,12 +268,7 @@
     $("#msg").textContent = C.dailySummary(requests, now);
     $("#msg-time").textContent = "今天 " + $("#sendat").value;
   }
-  ["#sendat", "#sendto"].forEach(function (s) { $(s).addEventListener("change", function () { renderLine(); $("#send-note").hidden = true; }); });
-  $("#send").addEventListener("click", function () {
-    var n = $("#send-note");
-    n.textContent = "示範版不會真的發送。正式版會在每天 " + $("#sendat").value + " 由伺服器排程推播給「" + $("#sendto").value + "」，內容就是左邊這則。";
-    n.hidden = false;
-  });
+  ["#sendat", "#sendto"].forEach(function (s) { $(s).addEventListener("change", function () { renderLine(); }); });
   $("#copy").addEventListener("click", function () {
     var text = $("#msg").textContent;
     function fallback() {
@@ -281,9 +280,6 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast("已複製總結文字"); }, fallback);
     else fallback();
   });
-
-  // 作品集首頁底下時，「回作品集」改成相對路徑
-  if (/\/demos\/service\//.test(location.pathname)) $("#backlink").setAttribute("href", "../../");
 
   // 手機版：表單捲到估價卡之前，底部顯示估價小條
   var miniOn = true, estVisible = false;

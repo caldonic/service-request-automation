@@ -3,13 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>修繕需求自動化（示範）｜線上需求單 → 自動估價 → 派工看板 → 每日 LINE 總結</title>
-<meta name="description" content="示範作品：修繕、裝潢服務業的接單流程自動化。客人線上填需求單馬上看到估價區間，老闆在派工看板排師傅，每天晚上自動收到一則 LINE 總結。">
-<link rel="stylesheet" href="styles.css?v=1229b">
+<title>線上估價｜日禾修繕</title>
+<meta name="description" content="日禾修繕線上估價與需求單：水電維修、室內油漆、木作櫃、浴室翻新、冷氣安裝。">
+<link rel="stylesheet" href="styles.css?v=1229c">
 </head>
 <body>
-<div class="demo-bar">示範作品：店名、客人、師傅和價格都是虛構的，資料只存在你的瀏覽器，不會送出。<a id="backlink" href="https://caldonic.github.io/portfolio/">← 回作品集</a></div>
-
 <header class="top">
   <div class="wrap top-in">
     <div class="brand">
@@ -19,10 +17,9 @@
     <div class="pill" id="pill">今天 0 件新需求</div>
   </div>
   <nav class="wrap tabs" role="tablist" aria-label="功能">
-    <button class="tab on" id="t-form" data-tab="form" role="tab" aria-selected="true" aria-controls="tab-form">客人填需求單</button>
+    <button class="tab on" id="t-form" data-tab="form" role="tab" aria-selected="true" aria-controls="tab-form">線上估價</button>
     <button class="tab" tabindex="-1" id="t-board" data-tab="board" role="tab" aria-selected="false" aria-controls="tab-board">派工看板</button>
-    <button class="tab" tabindex="-1" id="t-line" data-tab="line" role="tab" aria-selected="false" aria-controls="tab-line">每日 LINE 總結</button>
-    <button class="tab" tabindex="-1" id="t-how" data-tab="how" role="tab" aria-selected="false" aria-controls="tab-how">怎麼運作</button>
+    <button class="tab" tabindex="-1" id="t-line" data-tab="line" role="tab" aria-selected="false" aria-controls="tab-line">每日總結</button>
   </nav>
 </header>
 
@@ -31,12 +28,12 @@
 <!-- ============ 需求單 ============ -->
 <section id="tab-form" class="pane on" role="tabpanel" aria-labelledby="t-form">
   <div class="intro">
-    <h1>客人填完需求單，馬上看到大概多少錢</h1>
-    <p>不用等老闆回訊息才知道價格範圍。客人選服務、填坪數或項目，估價區間馬上算出來；送出後，老闆的派工看板立刻多一張卡。</p>
+    <h1>線上估價</h1>
+    <p>送出後，我們會在一個工作天內與您聯絡。</p>
   </div>
   <div class="grid">
     <form id="reqform" class="card" novalidate>
-      <div class="card-h"><span class="num">1</span><h2>要做什麼</h2></div>
+      <div class="card-h"><span class="num">1</span><h2>服務項目</h2></div>
       <div class="svc-pick" id="svcpick" role="radiogroup" aria-label="服務"></div>
       <fieldset id="items-box" class="fld" hidden>
         <legend class="lbl">要處理的項目（可複選）</legend>
@@ -47,36 +44,37 @@
         <em class="err" id="qty-err"></em>
       </label>
 
-      <div class="card-h"><span class="num">2</span><h2>房子的狀況</h2></div>
+      <div class="card-h"><span class="num">2</span><h2>房屋資訊</h2></div>
       <div class="row3">
         <label class="fld"><span class="lbl">屋齡（年）</span><input type="number" id="age" min="0" value="15" inputmode="numeric"></label>
         <label class="fld"><span class="lbl">樓層</span><input type="number" id="floor" min="1" value="3" inputmode="numeric"></label>
-        <label class="fld"><span class="lbl">有沒有電梯</span><select id="elev"><option value="1">有電梯</option><option value="0">沒有電梯</option></select></label>
+        <label class="fld"><span class="lbl">電梯</span><select id="elev"><option value="1">有</option><option value="0">無</option></select></label>
       </div>
-      <fieldset class="fld"><legend class="lbl">多快需要</legend><div class="seg" id="urg"></div></fieldset>
+      <fieldset class="fld"><legend class="lbl">希望施工時間</legend><div class="seg" id="urg"></div></fieldset>
 
       <div class="card-h"><span class="num">3</span><h2>聯絡資料</h2></div>
       <div class="row2">
-        <label class="fld"><span class="lbl">稱呼</span><input id="cname" placeholder="例如：王先生" autocomplete="off" aria-describedby="cname-err"><em class="err" id="cname-err"></em></label>
-        <label class="fld"><span class="lbl">地區</span><select id="carea"></select></label>
+        <label class="fld"><span class="lbl">稱呼</span><input id="cname" placeholder="王先生" autocomplete="name" aria-describedby="cname-err"><em class="err" id="cname-err"></em></label>
+        <label class="fld"><span class="lbl">聯絡電話</span><input id="cphone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="cphone-err"><em class="err" id="cphone-err"></em></label>
       </div>
-      <label class="fld"><span class="lbl">狀況說明</span><textarea id="cnote" rows="3" placeholder="例如：浴室天花板在滴水，大概一週了"></textarea><small class="help">正式版可以上傳照片；示範版不收照片。</small></label>
-      <button class="btn wide" type="submit">送出需求單（示意）</button>
+      <label class="fld"><span class="lbl">地區</span><select id="carea"></select></label>
+      <label class="fld"><span class="lbl">狀況說明</span><textarea id="cnote" rows="3" placeholder="例：浴室天花板滴水，大約一週"></textarea></label>
+      <button class="btn wide" type="submit">送出需求單</button>
       <div class="done" id="sent" hidden tabindex="-1">
-        <b>已送出（示意）</b>
+        <b>需求已送出</b>
         <p id="sent-text"></p>
-        <div class="done-btns"><button type="button" class="btn sm" id="goboard">去看派工看板</button><button type="button" class="btn sm ghost" id="newreq">再填一張</button></div>
+        <div class="done-btns"><button type="button" class="btn sm ghost" id="newreq">填寫新的需求</button></div>
       </div>
     </form>
 
     <aside class="card est" id="est">
       <p class="est-k">估價區間</p>
       <p class="est-v" id="est-v" aria-live="polite" aria-atomic="true">—</p>
-      <p class="est-s" id="est-s">先選服務，價格會自動算出來</p>
+      <p class="est-s" id="est-s">請先選擇服務項目</p>
       <ul class="est-lines" id="est-lines"></ul>
-      <p class="est-flag" id="est-flag" hidden>這項要現場看過才能確定價格，師傅會先約時間過去看。</p>
+      <p class="est-flag" id="est-flag" hidden>此項目需到場勘查後報價，我們會先跟您約時間。</p>
       <ul class="est-notes" id="est-notes"></ul>
-      <p class="est-foot">示範用的假設價格，不是市場行情。正式版由老闆自己在價目表填價格。</p>
+      <p class="est-foot">以上為概估，實際報價以師傅到場確認為準。</p>
     </aside>
   </div>
 </section>
@@ -84,13 +82,12 @@
 <!-- ============ 看板 ============ -->
 <section id="tab-board" class="pane" role="tabpanel" aria-labelledby="t-board">
   <div class="intro">
-    <h1>所有案子一個畫面，誰去哪裡一目了然</h1>
-    <p>新需求、已聯絡、已排程、施工中、完工，按卡片上的按鈕往右移。排到「已排程」前要先選師傅和日期，超過 24 小時還沒聯絡的會標紅。</p>
+    <h1>派工看板</h1>
+    <p>排程前需選師傅和日期。新需求超過 24 小時未聯絡會標紅。</p>
   </div>
   <div class="toolbar">
     <label class="fld inline"><span class="lbl">師傅</span><select id="fworker"><option value="">全部</option></select></label>
     <label class="fld inline grow"><span class="lbl">搜尋</span><input id="fq" placeholder="客人、地區、服務" autocomplete="off"></label>
-    <button class="btn sm ghost" type="button" id="reset">重設示範資料</button>
   </div>
   <nav class="col-jump" id="coljump" aria-label="跳到欄位"></nav>
   <div class="board" id="board"></div>
@@ -99,70 +96,38 @@
 <!-- ============ LINE 總結 ============ -->
 <section id="tab-line" class="pane" role="tabpanel" aria-labelledby="t-line">
   <div class="intro">
-    <h1>每天晚上，老闆手機收到一則總結</h1>
-    <p>不用打開電腦也知道：今天進來幾件、誰還沒聯絡、今天誰去哪裡。內容是從看板的資料自動整理的，看板一改，總結就跟著變。</p>
+    <h1>每日總結</h1>
+    <p>依看板資料整理，每天在設定時間傳到 LINE。</p>
   </div>
   <div class="line-grid">
     <div class="phone" aria-label="訊息預覽">
-      <div class="phone-top"><span class="avatar" aria-hidden="true">禾</span><div><b>日禾修繕 小幫手</b><small>LINE 官方帳號（示意畫面）</small></div></div>
+      <div class="phone-top"><span class="avatar" aria-hidden="true">禾</span><div><b>日禾修繕 小幫手</b><small>官方帳號</small></div></div>
       <div class="chat">
         <p class="time" id="msg-time"></p>
         <div class="bubble" id="msg"></div>
       </div>
     </div>
     <div class="card line-side">
-      <h2>發送設定（示意）</h2>
+      <h2>發送設定</h2>
       <label class="fld"><span class="lbl">每天幾點發送</span>
         <select id="sendat"><option>18:00</option><option selected>20:00</option><option>21:30</option></select></label>
       <label class="fld"><span class="lbl">發給誰</span>
         <select id="sendto"><option>老闆</option><option>老闆＋所有師傅</option></select></label>
       <div class="btn-row">
-        <button class="btn" type="button" id="send">立即發送（示意）</button>
         <button class="btn ghost" type="button" id="copy">複製文字</button>
       </div>
-      <p class="inline-note" id="send-note" hidden></p>
-      <h3>正式版怎麼發</h3>
-      <ul class="plain">
-        <li>用 LINE 官方帳號的 Messaging API 推播給老闆（LINE Notify 已在 2025 年 3 月停止服務，所以不用它）。</li>
-        <li>伺服器上的排程每天在設定的時間執行一次，程式範例在 <code>backend/daily_summary.py</code>。</li>
-        <li>師傅版只會收到自己當天的工作，不會看到別人的客人資料。</li>
-      </ul>
     </div>
   </div>
 </section>
 
-<!-- ============ 怎麼運作 ============ -->
-<section id="tab-how" class="pane" role="tabpanel" aria-labelledby="t-how">
-  <div class="intro">
-    <h1>從客人填單到老闆收到總結</h1>
-    <p>整套流程不用額外請人，也不用付套裝系統的月費。小店可以先從需求單和每日總結開始，看板之後再加。</p>
-  </div>
-  <ol class="flow">
-    <li><b>客人填需求單</b><span>官網或 LINE 選單打開表單，填服務、坪數、地區，馬上看到估價區間。</span></li>
-    <li><b>資料存起來</b><span>小店用 Google 試算表就夠；案子多了換成資料庫（SQLite、SQL Server 都可以）。</span></li>
-    <li><b>老闆排工作</b><span>派工看板按卡片上的按鈕往右移、選師傅和日期，手機也能操作。</span></li>
-    <li><b>每天自動總結</b><span>排程整理今天的新需求、還沒聯絡的、明天的工作，推到老闆的 LINE。</span></li>
-  </ol>
-  <div class="how-grid">
-    <div class="card"><h2>老闆省下的時間</h2><ul class="plain">
-      <li>不用一則一則回「大概多少錢」，客人先看到範圍，留下來的多半是認真要做的。</li>
-      <li>不用翻 LINE 對話找誰還沒回，超過 24 小時沒聯絡的會被列出來。</li>
-      <li>師傅不用每天打電話問明天去哪裡。</li></ul></div>
-    <div class="card"><h2>正式版會用到的東西</h2><ul class="plain">
-      <li>前端：一般網頁（這個示範就是），可以放在原本的官網裡。</li>
-      <li>後端：Python（FastAPI）或 .NET，存到 Google 試算表或資料庫。</li>
-      <li>通知：LINE Messaging API，需要一個 LINE 官方帳號。</li>
-      <li>價目表：老闆自己在試算表改價格，估價會跟著變。</li></ul></div>
-  </div>
-</section>
 </main>
 
-<footer class="foot">示範作品｜設計與製作：Joseph</footer>
+<footer class="foot">© 2026 日禾修繕<button type="button" class="foot-reset" id="reset">重設資料</button></footer>
 <a class="est-mini" id="est-mini" href="#est" hidden><span>估價</span><b id="est-mini-v">—</b><small>看明細</small></a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/calc.js?v=1229"></script>
-<script src="js/data.js?v=1229"></script>
-<script src="js/app.js?v=1229"></script>
+<script src="js/calc.js?v=1229c"></script>
+<script src="js/data.js?v=1229c"></script>
+<script src="js/app.js?v=1229c"></script>
 </body>
 </html>

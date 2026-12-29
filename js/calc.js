@@ -1,6 +1,6 @@
 /*
  * 估價與每日總結的計算（純函式，不碰畫面，瀏覽器和 Node 測試都能用）。
- * 價格全部是示範用的假設數字，不是市場行情。正式案子由老闆自己填價目表。
+ * 價格在下面的 SERVICES 調整。
  */
 (function (root) {
   "use strict";
@@ -58,7 +58,7 @@
         var it = s.items[k];
         lines.push({ label: it.name, low: it.range[0], high: it.range[1] });
         low += it.range[0]; high += it.range[1];
-        if (it.site) { site = true; notes.push(it.name + "要現場找到原因才能確定價格"); }
+        if (it.site) { site = true; notes.push(it.name + "需現場確認原因後報價"); }
       });
     } else {
       var q = Number(req.qty);
@@ -76,8 +76,8 @@
     var age = Number(req.houseAge) || 0;
     if (age >= 30) {
       var add = roundTo(high * 0.15, 100);
-      lines.push({ label: "屋齡 30 年以上，管線或牆面可能要另外處理", low: 0, high: add });
-      high += add; notes.push("老屋常有看不到的問題，上限先多抓一點");
+      lines.push({ label: "屋齡 30 年以上加計", low: 0, high: add });
+      high += add; notes.push("屋齡 30 年以上，管線或牆面可能需另外處理");
     }
     var floor = Number(req.floor) || 1;
     if (!req.elevator && floor >= 3) {

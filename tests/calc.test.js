@@ -67,14 +67,14 @@ test("明細加總等於總價（所有服務、各種條件）", () => {
   }
 });
 
-// 示範資料：在 vm 裡跑 data.js（它掛在 this 上）
+// 初始資料：在 vm 裡跑 data.js（它掛在 this 上）
 const ctx = { Calc: C };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "data.js"), "utf8"), ctx);
 const now = new Date(2026, 11, 28, 20, 0, 0);
-const reqs = ctx.DemoData.build(now);
+const reqs = ctx.SeedData.build(now);
 
-test("示範資料：每一件都算得出估價、狀態合法", () => {
+test("初始資料：每一件都算得出估價、狀態合法", () => {
   assert.equal(reqs.length, 10);
   for (const r of reqs) {
     assert.ok(r.est && r.est.low > 0, r.name);

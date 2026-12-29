@@ -1,8 +1,8 @@
 """
-每日 LINE 總結（正式版的排程程式範例）
+每日 LINE 總結（排程程式）
 
-讀案件資料（這裡用 CSV 示範；正式版可以換成 Google 試算表或資料庫），
-整理成跟網頁示範一樣的總結文字，再用 LINE Messaging API 推播給老闆。
+讀案件資料（CSV；也可以換成 Google 試算表或資料庫），
+整理成跟網頁看板一樣的總結文字，再用 LINE Messaging API 推播給老闆。
 
 預設只印出文字、不發送。要真的發送時：
     set LINE_CHANNEL_TOKEN=...   （LINE 官方帳號的 channel access token）
